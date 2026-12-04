@@ -3,7 +3,34 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model, get_user
 from django.contrib.auth.models import Group
 from paperminis.models import Bestiary, Creature, CreatureQuantity
+from paperminis.generate_minis import MiniBuilder
+import numpy as np
 # Create your tests here.
+
+
+class MiniBuilderTests(TestCase):
+    def test_sheets_keep_margins_on_full_size_paper(self):
+        paper_sizes = {
+            'a3': (2970, 4200),
+            'a4': (2100, 2970),
+            'letter': (2160, 2790),
+            'legal': (2160, 3560),
+            'tabloid': (2790, 4320),
+        }
+        margin_x, margin_y = 35, 40
+        mini = np.zeros((10, 10, 3), dtype=np.uint8)
+
+        for paper_format, expected_size in paper_sizes.items():
+            with self.subTest(paper_format=paper_format):
+                builder = MiniBuilder()
+                builder.load_settings(paper_format=paper_format)
+                sheet = builder.build_sheets([mini])[0]
+
+                self.assertEqual(sheet.shape[:2], (expected_size[1], expected_size[0]))
+                self.assertTrue(np.all(sheet[0, :, :] == 255))
+                self.assertTrue(np.all(sheet[:, 0, :] == 255))
+                self.assertTrue(np.all(sheet[margin_y, margin_x, :] == 0))
+
 
 class QuickViewTests(TestCase):
     """Testing basic view functionality"""

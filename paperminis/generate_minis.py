@@ -39,6 +39,7 @@ class MiniBuilder:
         self.font = cv.FONT_HERSHEY_SIMPLEX
         self.paper_format = None
         self.canvas = None
+        self.paper_size = None
 
         # clear download cache for each run
         download_image.cache_clear()
@@ -93,7 +94,8 @@ class MiniBuilder:
                  'letter': np.array([216, 279]),
                  'legal': np.array([216, 356]),
                  'tabloid': np.array([279, 432])}
-        self.canvas = (paper[paper_format] - 2 * self.print_margin) * self.dpmm
+        self.paper_size = paper[paper_format] * self.dpmm
+        self.canvas = self.paper_size - 2 * self.print_margin * self.dpmm
 
     def build_all_and_pdf(self):
         if self.enumerate:
@@ -471,11 +473,11 @@ class MiniBuilder:
 
         sheets = []
         for r in result:
-            img = np.zeros((int(self.canvas[1]), int(self.canvas[0]), 3), np.uint8) + 255
+            img = np.zeros((int(self.paper_size[1]), int(self.paper_size[0]), 3), np.uint8) + 255
             for it in r.items:
                 # print(it)
-                x = int(it.x)
-                y = int(it.y)
+                x = int(it.x + self.print_margin[0] * self.dpmm)
+                y = int(it.y + self.print_margin[1] * self.dpmm)
                 w = int(it.width)
                 h = int(it.height)
                 it_id = int(it.item_id)
